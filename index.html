@@ -68,7 +68,7 @@
       width: 156px;
       height: 156px;
       cursor: pointer;
-      animation: shake 2.1s ease 0.5s 1;
+      animation: shake 3.1s ease 0.5s 1;
       transform-origin: center bottom;
       z-index: 20;
     }
@@ -165,10 +165,12 @@
 
     @keyframes shake {
       0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-7deg) scale(1.03); }
-      40% { transform: rotate(7deg) scale(1.04); }
-      60% { transform: rotate(-5deg) scale(1.03); }
-      80% { transform: rotate(5deg) scale(1.01); }
+      14% { transform: rotate(-7deg) scale(1.03); }
+      28% { transform: rotate(7deg) scale(1.04); }
+      42% { transform: rotate(-6deg) scale(1.03); }
+      56% { transform: rotate(6deg) scale(1.03); }
+      70% { transform: rotate(-5deg) scale(1.02); }
+      84% { transform: rotate(4deg) scale(1.01); }
     }
 
     /* Pulsante SCOPRI IL TUO REGALO */
@@ -208,8 +210,10 @@
       position: fixed;
       inset: 0;
       background: #0b0614;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 16px;
       padding: 0 24px;
       z-index: 40;
       opacity: 0;
@@ -219,6 +223,43 @@
     #loader-stage.visible {
       display: flex;
       opacity: 1;
+    }
+
+    .loader-label {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fef08a;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+    }
+
+    #loader-stage.visible .loader-label {
+      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, gentleFloat 1.6s ease-in-out 0.65s infinite alternate;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes gentleFloat {
+      from {
+        transform: translateY(0px) scale(1);
+        letter-spacing: 0.06em;
+      }
+      to {
+        transform: translateY(-4px) scale(1.03);
+        letter-spacing: 0.1em;
+      }
     }
 
     .fake-progress-track {
@@ -294,6 +335,7 @@
   </div>
 
   <div id="loader-stage" aria-hidden="true">
+    <p class="loader-label">Scartiamo!</p>
     <div class="fake-progress-track">
       <div class="fake-progress-fill" id="fake-progress-fill"></div>
     </div>
@@ -464,7 +506,6 @@
         canvas.style.display = "none";
         loaderStage.classList.add("visible");
 
-        // Avvia il caricamento del PDF in sottofondo durante i 3.5s
         renderFullScreenPDF();
 
         requestAnimationFrame(() => {
@@ -488,7 +529,7 @@
 
     resizeCanvas();
     window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(openGift, 800);
+      setTimeout(openGift, 2600);
     });
   </script>
 </body>
