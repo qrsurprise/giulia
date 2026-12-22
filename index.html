@@ -213,8 +213,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 18px;
       padding: 0 24px;
+      perspective: 700px;
       z-index: 40;
       opacity: 0;
       transition: opacity 0.7s ease;
@@ -227,38 +228,40 @@
 
     .loader-label {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: #fef08a;
-      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+      transform-style: preserve-3d;
       opacity: 0;
-      transform: translateY(10px) scale(0.94);
     }
 
     #loader-stage.visible .loader-label {
-      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, gentleFloat 1.6s ease-in-out 0.65s infinite alternate;
+      animation: swingTowardViewer 1.45s ease-in-out infinite;
     }
 
-    @keyframes popIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.94);
-      }
-      to {
+    @keyframes swingTowardViewer {
+      0% {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
       }
-    }
-
-    @keyframes gentleFloat {
-      from {
-        transform: translateY(0px) scale(1);
-        letter-spacing: 0.06em;
+      25% {
+        opacity: 1;
+        transform: translate3d(10px, 0, 42px) rotateY(24deg) scale(1.08);
       }
-      to {
-        transform: translateY(-4px) scale(1.03);
-        letter-spacing: 0.1em;
+      50% {
+        opacity: 1;
+        transform: translate3d(0, 0, 12px) rotateY(0deg) scale(1.02);
+      }
+      75% {
+        opacity: 1;
+        transform: translate3d(-10px, 0, 42px) rotateY(-24deg) scale(1.08);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
       }
     }
 
@@ -283,6 +286,21 @@
       width: 100%;
     }
 
+    /* Transizione verso il bianco prima del PDF */
+    #white-flash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.65s ease;
+    }
+
+    #white-flash.active {
+      opacity: 1;
+    }
+
     /* Visualizzatore PDF a schermo intero senza distrazioni */
     #pdf-viewer {
       display: none;
@@ -290,18 +308,15 @@
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      background: #000;
+      background: #fff;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       z-index: 50;
-      opacity: 0;
-      transition: opacity 0.9s ease;
     }
 
     #pdf-viewer.active {
       display: block;
-      opacity: 1;
     }
 
     #pdf-pages {
@@ -335,11 +350,13 @@
   </div>
 
   <div id="loader-stage" aria-hidden="true">
-    <p class="loader-label">Scartiamo!</p>
+    <p class="loader-label"><strong>SCARTIAMO!</strong></p>
     <div class="fake-progress-track">
       <div class="fake-progress-fill" id="fake-progress-fill"></div>
     </div>
   </div>
+
+  <div id="white-flash" aria-hidden="true"></div>
 
   <div id="pdf-viewer" aria-label="Documento">
     <div id="pdf-pages"></div>
@@ -356,6 +373,7 @@
     const revealBtn = document.getElementById("reveal-btn");
     const loaderStage = document.getElementById("loader-stage");
     const progressFill = document.getElementById("fake-progress-fill");
+    const whiteFlash = document.getElementById("white-flash");
     const pdfViewer = document.getElementById("pdf-viewer");
     const pdfPages = document.getElementById("pdf-pages");
 
@@ -515,11 +533,14 @@
         });
 
         setTimeout(() => {
-          loaderStage.style.opacity = "0";
+          whiteFlash.classList.add("active");
           setTimeout(() => {
             loaderStage.style.display = "none";
             pdfViewer.classList.add("active");
-          }, 500);
+            requestAnimationFrame(() => {
+              whiteFlash.classList.remove("active");
+            });
+          }, 650);
         }, 3500);
       }, 850);
     });
