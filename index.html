@@ -215,7 +215,6 @@
       justify-content: center;
       gap: 18px;
       padding: 0 24px;
-      perspective: 700px;
       z-index: 40;
       opacity: 0;
       transition: opacity 0.7s ease;
@@ -233,35 +232,34 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #fef08a;
-      text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
-      transform-style: preserve-3d;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .loader-label span {
+      display: inline-block;
       opacity: 0;
+      transform: translateY(8px);
     }
 
-    #loader-stage.visible .loader-label {
-      animation: swingTowardViewer 1.45s ease-in-out infinite;
+    #loader-stage.visible .loader-label span {
+      animation: letterWave 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation-delay: calc(var(--i) * 0.065s);
     }
 
-    @keyframes swingTowardViewer {
-      0% {
+    @keyframes letterWave {
+      0%, 100% {
         opacity: 1;
-        transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+        transform: translateY(0px);
       }
-      25% {
+      35% {
         opacity: 1;
-        transform: translate3d(10px, 0, 42px) rotateY(24deg) scale(1.08);
+        transform: translateY(-9px);
       }
-      50% {
+      70% {
         opacity: 1;
-        transform: translate3d(0, 0, 12px) rotateY(0deg) scale(1.02);
-      }
-      75% {
-        opacity: 1;
-        transform: translate3d(-10px, 0, 42px) rotateY(-24deg) scale(1.08);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+        transform: translateY(2px);
       }
     }
 
@@ -359,7 +357,9 @@
   </div>
 
   <div id="loader-stage" aria-hidden="true">
-    <p class="loader-label"><strong>SCARTIAMO!</strong></p>
+    <p class="loader-label">
+      <span style="--i:0">S</span><span style="--i:1">C</span><span style="--i:2">A</span><span style="--i:3">R</span><span style="--i:4">T</span><span style="--i:5">I</span><span style="--i:6">A</span><span style="--i:7">M</span><span style="--i:8">O</span><span style="--i:9">!</span>
+    </p>
     <div class="fake-progress-track">
       <div class="fake-progress-fill" id="fake-progress-fill"></div>
     </div>
@@ -472,7 +472,6 @@
       opened = true;
       giftWrap.classList.add("open");
 
-      // Esplosione sincronizzata con l'inizio del sollevamento del coperchio
       setTimeout(() => {
         spawnStarsBurst();
         if (!animId) animateStars();
